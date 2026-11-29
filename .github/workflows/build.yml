@@ -51,10 +51,13 @@ jobs:
       - name: Build signed release
         if: env.HAS_KEYSTORE == 'true'
         env:
-          PIXELIMS_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          PIXELIMS_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          PIXELIMS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew --no-daemon assembleRelease -PPIXELIMS_STORE_FILE="$RUNNER_TEMP/release.jks"
+          # Gradle 会把 ORG_GRADLE_PROJECT_* 环境变量映射成工程属性，供 build.gradle.kts 里的 findProperty() 读取。
+          # 之前用普通环境变量，findProperty() 读不到（返回 null），导致签名口令缺失、assembleRelease 失败。
+          ORG_GRADLE_PROJECT_PIXELIMS_STORE_FILE: ${{ runner.temp }}/release.jks
+          ORG_GRADLE_PROJECT_PIXELIMS_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_PIXELIMS_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_PIXELIMS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
 
       # ---- 没配密钥：出 debug 包应急（可直接安装；注意每次构建签名不同，覆盖升级前可能要先卸载）----
       - name: Build debug (no keystore configured)
