@@ -31,9 +31,12 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # 默认会装已从 SDK 仓库移除的 "tools" 包导致失败；清空，改由下一步显式安装
+          packages: ''
 
-      - name: Install SDK packages (platform 36 + build-tools)
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Install SDK packages (platform-tools + platform 36 + build-tools)
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Make gradlew executable
         run: chmod +x gradlew
