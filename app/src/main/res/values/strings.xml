@@ -11,6 +11,7 @@
     <string name="status_on">On</string>
     <string name="status_off">Off</string>
     <string name="feat_volte_short">VoLTE</string>
+    <string name="feat_nr_sa_short">5G SA</string>
     <string name="feat_vonr_short">VoNR</string>
     <string name="feat_vowifi_short">VoWiFi</string>
     <string name="feat_wfc_roaming_short">Wi-Fi calling roaming</string>
@@ -20,6 +21,8 @@
     <string name="ims_settings_title">IMS settings</string>
     <string name="toggle_volte_title">VoLTE calling</string>
     <string name="toggle_volte_desc">Allow voice calls over the 4G/LTE network</string>
+    <string name="toggle_nr_sa_title">5G standalone (SA)</string>
+    <string name="toggle_nr_sa_desc">Let the phone use standalone 5G networks; off limits 5G to non-standalone (NSA)</string>
     <string name="toggle_vonr_title">5G calling (VoNR)</string>
     <string name="toggle_vonr_desc">Enable Voice over New Radio on 5G standalone</string>
     <string name="toggle_vowifi_title">Wi-Fi calling (VoWiFi)</string>

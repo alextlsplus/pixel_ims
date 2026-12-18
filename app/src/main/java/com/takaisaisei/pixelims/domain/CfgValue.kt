@@ -31,4 +31,18 @@ sealed interface CfgValue {
 
         override fun reload(prefs: SharedPreferences, key: String) = IntVal(prefs.getInt(key, v))
     }
+
+    data class IntArr(val v: List<Int>) : CfgValue {
+        override fun putInto(bundle: PersistableBundle, key: String) =
+            bundle.putIntArray(key, v.toIntArray())
+
+        override fun saveInto(editor: SharedPreferences.Editor, key: String) {
+            editor.putString(key, v.joinToString(","))
+        }
+
+        override fun reload(prefs: SharedPreferences, key: String): CfgValue {
+            val stored = prefs.getString(key, null) ?: return this
+            return IntArr(stored.split(',').mapNotNull { it.trim().toIntOrNull() })
+        }
+    }
 }

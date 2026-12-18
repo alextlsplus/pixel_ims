@@ -15,8 +15,8 @@ android {
         applicationId = "com.takaisaisei.pixelims"
         minSdk = 31
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.1.1"
+        versionCode = 5
+        versionName = "1.2.0"
 
         // Force the Android 12/13 detached apply path.
         val forceDetached = (System.getenv("FORCE_DETACHED")

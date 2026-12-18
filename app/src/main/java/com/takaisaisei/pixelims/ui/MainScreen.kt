@@ -63,6 +63,11 @@ private val TOGGLE_TEXT: Map<Feature, ToggleText> = mapOf(
         R.string.toggle_volte_desc,
         R.string.feat_volte_short
     ),
+    Feature.NR_SA to ToggleText(
+        R.string.toggle_nr_sa_title,
+        R.string.toggle_nr_sa_desc,
+        R.string.feat_nr_sa_short
+    ),
     Feature.VONR to ToggleText(
         R.string.toggle_vonr_title,
         R.string.toggle_vonr_desc,

@@ -1,5 +1,7 @@
 package com.takaisaisei.pixelims.domain
 
+import android.os.PersistableBundle
+
 /** Grouping used to render features under separate section headers. */
 enum class FeatureCategory { IMS, COSMETIC }
 
@@ -29,6 +31,16 @@ enum class Feature(
             BoolOverride("editable_enhanced_4g_lte_bool"),
             BoolOverride("carrier_volte_provisioned_bool"),
             BoolOverride("carrier_volte_provisioning_required_bool", const = false),
+        )
+    ),
+    NR_SA(
+        "nr_sa", default = true, userFacing = true, overrides = listOf(
+            // CarrierConfigManager.CARRIER_NR_AVAILABILITY_NSA = 1, _SA = 2. Some carrier configs
+            // ship NSA only ([1]), in which case the modem never searches for standalone 5G.
+            IntArrayOverride(
+                "carrier_nr_availabilities_int_array",
+                on = listOf(1, 2), off = listOf(1), activeMarker = 2,
+            ),
         )
     ),
     VONR(
@@ -101,8 +113,11 @@ enum class Feature(
     ),
     ;
 
+    /** The representative override read back to show the feature's effective on/off state. */
+    val effectiveOverride: Override get() = overrides.first()
+
     /** The representative key read back to show the feature's effective on/off state. */
-    val effectiveKey: String get() = overrides.first().key
+    val effectiveKey: String get() = effectiveOverride.key
 
     /** The feature's user-selectable int override. */
     val intChoice: IntChoice? get() = overrides.filterIsInstance<IntChoice>().firstOrNull()
@@ -129,6 +144,9 @@ sealed interface Override {
 
     /** Non-null for user-editable overrides: the persisted value until the user picks another. */
     val editableDefault: CfgValue? get() = null
+
+    /** Whether the live carrier-config [bundle] currently holds this override's "on" state. */
+    fun isActive(bundle: PersistableBundle): Boolean = bundle.getBoolean(key, false)
 }
 
 /**
@@ -159,4 +177,22 @@ data class IntChoice(
 
     override fun bundleValue(enabled: Boolean, user: CfgValue?): CfgValue =
         CfgValue.IntVal(if (enabled) (user as? CfgValue.IntVal)?.v ?: default else offValue)
+}
+
+/**
+ * An int-array key derived from the toggle.
+ * - [on] / [off]: the arrays written for the feature's enabled / disabled state;
+ * - [activeMarker]: the element whose presence in the live config means the feature is active.
+ */
+data class IntArrayOverride(
+    override val key: String,
+    val on: List<Int>,
+    val off: List<Int>,
+    val activeMarker: Int,
+) : Override {
+    override fun bundleValue(enabled: Boolean, user: CfgValue?): CfgValue =
+        CfgValue.IntArr(if (enabled) on else off)
+
+    override fun isActive(bundle: PersistableBundle): Boolean =
+        bundle.getIntArray(key)?.contains(activeMarker) == true
 }
