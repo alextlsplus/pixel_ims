@@ -21,7 +21,9 @@ class ReapplyWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
     override suspend fun doWork(): Result {
         val settings = SettingsRepository(applicationContext)
-        if (settings.bootSlots().isEmpty()) return Result.success()
+        val hasBootSlots = settings.bootSlots().isNotEmpty()
+        val wantAdbTcp = settings.adbTcpOnBoot()
+        if (!hasBootSlots && !wantAdbTcp) return Result.success()
 
         // On Android < 14 apply is detached: `am instrument` force-stops this very worker after
         // dispatch, which WorkManager treats as a failure and reschedules. Skip if we already fired
@@ -61,6 +63,11 @@ class ReapplyWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             return Result.retry()
         }
 
+        if (!hasBootSlots) {
+            enableAdbTcp(adb, port)
+            return Result.success()
+        }
+
         if (detached) {
             // Mark before firing: the force-stop may kill us before we can return.
             settings.markBootApplyFired()
@@ -68,12 +75,22 @@ class ReapplyWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             return Result.success()
         }
         return adb.runApply(port, BrokerContract.SLOT_ALL_BOOT, clear = false, notify = true).fold(
-            onSuccess = { Result.success() },
+            onSuccess = {
+                // Last: adbd restarts to switch mode, which drops the loopback connection.
+                if (wantAdbTcp) enableAdbTcp(adb, port)
+                Result.success()
+            },
             onFailure = {
                 Log.e(TAG, "Boot re-apply failed", it)
                 Result.retry()
             },
         )
+    }
+
+    private suspend fun enableAdbTcp(adb: AdbController, port: Int) {
+        adb.enableTcpip(port)
+            .onSuccess { Log.d(TAG, "ADB over TCP enabled on ${AdbController.ADB_TCP_PORT}") }
+            .onFailure { Log.w(TAG, "Failed to enable ADB over TCP", it) }
     }
 
     private suspend fun discoverPort(discovery: AdbDiscovery): Int? =

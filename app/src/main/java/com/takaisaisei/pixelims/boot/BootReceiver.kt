@@ -13,13 +13,15 @@ import com.takaisaisei.pixelims.data.SettingsRepository
 
 /**
  * Enqueues [ReapplyWorker] after a reboot, but only when the user has opted at least one SIM into
- * "Apply on boot" - otherwise there is nothing to do, and we stay completely idle.
+ * "Apply on boot" or enabled "ADB over TCP on boot" - otherwise there is nothing to do, and we
+ * stay completely idle.
  */
 class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
-        if (SettingsRepository(context).bootSlots().isEmpty()) return
+        val settings = SettingsRepository(context)
+        if (settings.bootSlots().isEmpty() && !settings.adbTcpOnBoot()) return
 
         val request = OneTimeWorkRequestBuilder<ReapplyWorker>()
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)

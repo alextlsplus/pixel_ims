@@ -16,6 +16,8 @@ data class MainUiState(
     val knownSlots: Set<Int> = emptySet(),
     /** Slots flagged to re-apply automatically after a reboot. */
     val bootSlots: Set<Int> = emptySet(),
+    /** Whether adbd is switched to plain TCP (port 5555) after each reboot. */
+    val adbTcpOnBoot: Boolean = false,
     /** The device's own Wireless Debugging connect port, discovered via mDNS. */
     val port: Int? = null,
     val pairingPort: Int? = null,

@@ -51,7 +51,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var isForeground = true
 
     init {
-        _uiState.update { withConfig(it, it.selectedSlot).copy(bootSlots = settings.bootSlots()) }
+        _uiState.update {
+            withConfig(it, it.selectedSlot).copy(
+                bootSlots = settings.bootSlots(),
+                adbTcpOnBoot = settings.adbTcpOnBoot(),
+            )
+        }
         startDiscovery()
         observeWifi()
     }
@@ -77,6 +82,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setApplyOnBoot(slot: Int, value: Boolean) {
         settings.setApplyOnBoot(slot, value)
         _uiState.update { it.copy(bootSlots = settings.bootSlots()) }
+    }
+
+    fun setAdbTcpOnBoot(value: Boolean) {
+        settings.setAdbTcpOnBoot(value)
+        _uiState.update { it.copy(adbTcpOnBoot = value) }
     }
 
     fun setValue(slot: Int, key: String, value: CfgValue) {

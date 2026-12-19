@@ -61,6 +61,13 @@ class SettingsRepository(context: Context) {
     }
 
     /** Records that the boot re-apply was dispatched during the current boot session. */
+    /** Whether to switch adbd to plain TCP ([ADB_TCP_PORT]) after each reboot. */
+    fun adbTcpOnBoot(): Boolean = prefs.getBoolean(KEY_ADB_TCP_ON_BOOT, false)
+
+    fun setAdbTcpOnBoot(enabled: Boolean) {
+        prefs.edit(commit = true) { putBoolean(KEY_ADB_TCP_ON_BOOT, enabled) }
+    }
+
     fun markBootApplyFired() {
         prefs.edit(commit = true) { putLong(KEY_BOOT_FIRED_AT, SystemClock.elapsedRealtime()) }
     }
@@ -90,5 +97,6 @@ class SettingsRepository(context: Context) {
         private const val PREFS_NAME = "ims_settings"
         private const val KEY_BOOT_SLOTS = "apply_on_boot_slots"
         private const val KEY_BOOT_FIRED_AT = "boot_apply_fired_at"
+        private const val KEY_ADB_TCP_ON_BOOT = "adb_tcp_on_boot"
     }
 }

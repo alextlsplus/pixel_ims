@@ -176,6 +176,12 @@ fun MainScreen(
                         onRestore = viewModel::restore,
                     )
                 }
+                item {
+                    DeviceCard(
+                        adbTcpOnBoot = state.adbTcpOnBoot,
+                        onAdbTcpOnBootChange = viewModel::setAdbTcpOnBoot,
+                    )
+                }
             }
         }
     }
@@ -405,6 +411,25 @@ private fun SettingsCard(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun DeviceCard(adbTcpOnBoot: Boolean, onAdbTcpOnBootChange: (Boolean) -> Unit) {
+    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.device_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            ConfigToggle(
+                title = stringResource(R.string.adb_tcp_on_boot_title),
+                description = stringResource(R.string.adb_tcp_on_boot_desc),
+                checked = adbTcpOnBoot,
+                onCheckedChange = onAdbTcpOnBootChange,
+            )
         }
     }
 }

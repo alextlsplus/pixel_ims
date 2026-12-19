@@ -61,6 +61,9 @@
     <string name="enable_wireless_debugging">Open wireless debugging</string>
 
     <!-- Apply actions -->
+    <string name="device_title">Device</string>
+    <string name="adb_tcp_on_boot_title">ADB over TCP on boot</string>
+    <string name="adb_tcp_on_boot_desc">After a reboot, also open plain ADB on port 5555 (same as \"adb tcpip 5555\"). Needs Wi-Fi and wireless debugging; only already-authorized computers can connect</string>
     <string name="apply_on_boot_title">Apply on boot</string>
     <string name="apply_on_boot_desc">Automatically write these settings to this SIM after a reboot</string>
     <string name="apply_desc">Write the settings above to SIM %1$d, or restore the carrier defaults.</string>

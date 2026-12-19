@@ -88,6 +88,26 @@ class AdbController(context: Context) {
             }
         }
 
+    /**
+     * Asks adbd to also listen on plain TCP [tcpPort] (what `adb tcpip` does). adbd restarts to
+     * apply it, which drops this connection, so call it last. No-op when already in that mode.
+     * The setting does not survive a reboot, hence the "on boot" option.
+     */
+    suspend fun enableTcpip(port: Int, tcpPort: Int = ADB_TCP_PORT): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                Kadb.create(HOST, port, CONNECT_TIMEOUT_MS, CONNECT_TIMEOUT_MS).use { kadb ->
+                    val current = kadb.shell("getprop service.adb.tcp.port").output.trim()
+                    if (current == tcpPort.toString()) return@use
+                    // Opening the service is what triggers the switch; adbd then restarts, so a
+                    // dropped connection right after is the expected outcome.
+                    runCatching {
+                        kadb.open("tcpip:$tcpPort").use { Thread.sleep(TCPIP_SETTLE_MS) }
+                    }.onFailure { Log.d(TAG, "tcpip stream closed: ${it.message}") }
+                }
+            }
+        }
+
     /** Pairs with the device's pairing endpoint. */
     suspend fun pair(port: Int, code: String): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching { Kadb.pair(HOST, port, code, pairingKeyDir) }
@@ -173,6 +193,9 @@ class AdbController(context: Context) {
             Manifest.permission.READ_PHONE_STATE,
         )
 
+        const val ADB_TCP_PORT = 5555
+
+        private const val TCPIP_SETTLE_MS = 500L
         private const val AUTH_TIMEOUT_MS = 3_000
         private const val POLL_TIMEOUT_MS = 5_000
         private const val CONNECT_TIMEOUT_MS = 10_000
